@@ -6,11 +6,12 @@
   <title>Chợ Đồ Cũ</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#ee4d2d" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #f4f4f6; color: #222; padding-bottom: 70px; }
+    body { background: #f4f4f6; color: #222; padding-bottom: 72px; }
 
-    /* Thanh tìm kiếm trên cùng kiểu Shopee */
+    /* Header */
     .header {
       position: sticky; top: 0; z-index: 100;
       background: linear-gradient(135deg, #ee4d2d, #ff7337);
@@ -25,7 +26,7 @@
       border: none; outline: none; width: 100%; font-size: 14px; color: #333;
     }
 
-    /* Thanh danh mục cuộn ngang */
+    /* Danh mục */
     .categories {
       display: flex; gap: 8px; overflow-x: auto; padding: 10px 12px; background: #fff;
       border-bottom: 1px solid #eee; scrollbar-width: none;
@@ -37,14 +38,16 @@
     }
     .cat-btn.active { background: #ffeee8; border-color: #ee4d2d; color: #ee4d2d; font-weight: 600; }
 
-    /* Lưới sản phẩm 2 cột */
+    /* Lưới sản phẩm */
     .product-grid {
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 8px;
     }
     .card {
       background: #fff; border-radius: 8px; overflow: hidden;
       box-shadow: 0 1px 3px rgba(0,0,0,0.06); display: flex; flex-direction: column;
+      cursor: pointer; transition: transform 0.1s;
     }
+    .card:active { transform: scale(0.98); }
     .card-img-wrap { position: relative; width: 100%; padding-top: 100%; background: #eaeaea; }
     .card-img-wrap img {
       position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;
@@ -59,13 +62,9 @@
       -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 6px;
     }
     .card-price { color: #ee4d2d; font-weight: 700; font-size: 15px; }
-    .card-meta { font-size: 11px; color: #777; margin-top: 4px; display: flex; justify-content: space-between; }
-    .contact-btn {
-      margin-top: 8px; width: 100%; padding: 6px; border: 1px solid #ee4d2d;
-      background: #fff; color: #ee4d2d; border-radius: 4px; font-size: 12px; font-weight: 600; cursor: pointer;
-    }
+    .card-meta { font-size: 11px; color: #777; margin-top: 4px; }
 
-    /* Thanh menu dưới đáy màn hình */
+    /* Bottom Nav */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; height: 58px;
       background: #fff; border-top: 1px solid #e5e5e5;
@@ -79,26 +78,70 @@
       margin: -18px auto 2px; box-shadow: 0 3px 8px rgba(238,77,45,0.4);
     }
 
-    /* Form đăng bài (Modal) */
+    /* Modal chung */
     .modal {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55);
       z-index: 200; align-items: flex-end;
     }
     .modal.open { display: flex; }
     .modal-content {
-      background: #fff; width: 100%; border-radius: 16px 16px 0 0; padding: 18px;
-      max-height: 90vh; overflow-y: auto;
+      background: #fff; width: 100%; border-radius: 16px 16px 0 0;
+      max-height: 92vh; overflow-y: auto; position: relative;
     }
+
+    /* Form đăng bán */
+    .form-wrap { padding: 18px; }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
-    .form-group input, .form-group select {
+    .form-group input, .form-group select, .form-group textarea {
       width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px;
     }
+    .form-group textarea { resize: vertical; min-height: 76px; }
     .submit-btn {
       width: 100%; padding: 12px; background: #ee4d2d; color: #fff;
       border: none; border-radius: 6px; font-size: 15px; font-weight: 700; cursor: pointer;
     }
+    .submit-btn:disabled { background: #ccc; }
+
+    /* Bảng chi tiết sản phẩm */
+    .detail-close {
+      position: absolute; top: 12px; right: 12px; z-index: 10;
+      width: 34px; height: 34px; border-radius: 50%; border: none;
+      background: rgba(0,0,0,0.55); color: #fff; font-size: 20px; cursor: pointer;
+    }
+    .detail-img {
+      width: 100%; max-height: 340px; object-fit: cover; background: #eee; display: block;
+    }
+    .detail-body { padding: 16px; padding-bottom: 90px; }
+    .detail-price { font-size: 22px; font-weight: 700; color: #ee4d2d; margin-bottom: 6px; }
+    .detail-title { font-size: 17px; font-weight: 600; line-height: 1.4; margin-bottom: 12px; }
+    .detail-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .tag {
+      background: #f4f4f6; padding: 5px 10px; border-radius: 6px; font-size: 12px; color: #444;
+    }
+    .detail-section {
+      border-top: 1px solid #eee; padding-top: 12px; margin-top: 12px;
+    }
+    .detail-section h4 { font-size: 13px; color: #777; margin-bottom: 6px; text-transform: uppercase; }
+    .detail-desc { font-size: 14px; line-height: 1.5; color: #333; white-space: pre-line; }
+
+    /* Thanh liên hệ nhanh dưới đáy bảng chi tiết */
+    .detail-actions {
+      position: sticky; bottom: 0; background: #fff; border-top: 1px solid #eee;
+      padding: 10px 14px; display: flex; gap: 8px; align-items: center;
+    }
+    .action-btn {
+      flex: 1; padding: 11px 8px; border-radius: 8px; font-size: 13px; font-weight: 700;
+      border: none; cursor: pointer; text-align: center; text-decoration: none;
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .btn-copy { background: #ffeee8; color: #ee4d2d; border: 1px solid #ee4d2d; }
+    .btn-copy.copied { background: #16a34a; color: #fff; border-color: #16a34a; }
+    .btn-zalo { background: #0068ff; color: #fff; }
+    .btn-call { background: #ee4d2d; color: #fff; }
+
+    .status-text { text-align: center; padding: 30px 12px; color: #777; font-size: 14px; grid-column: span 2; }
   </style>
 </head>
 <body>
@@ -109,7 +152,7 @@
       <span style="font-size: 12px; opacity: 0.9;">Mua bán nhanh gọn</span>
     </div>
     <div class="search-box">
-      <input type="text" id="searchInput" placeholder="Tìm sách, đồ điện tử, đồ trọ..." oninput="renderItems()" />
+      <input type="text" id="searchInput" placeholder="Tìm sách, đồ điện tử, khu vực..." oninput="renderItems()" />
     </div>
   </div>
 
@@ -121,34 +164,66 @@
     <button class="cat-btn" onclick="filterCat('Khác', this)">Khác</button>
   </div>
 
-  <div class="product-grid" id="grid"></div>
+  <div class="product-grid" id="grid">
+    <div class="status-text">Đang tải danh sách đồ cũ...</div>
+  </div>
 
   <div class="bottom-nav">
     <div class="nav-item active" onclick="resetHome()">
       <div style="font-size: 18px;">🏠</div>
       <div>Trang chủ</div>
     </div>
-    <div class="nav-item" onclick="openModal()">
+    <div class="nav-item" onclick="openPostModal()">
       <div class="post-btn">+</div>
       <div>Đăng bán</div>
     </div>
-    <div class="nav-item" onclick="alert('Chức năng quản lý tin đăng sẽ làm ở Chặng 3!')">
-      <div style="font-size: 18px;">👤</div>
-      <div>Tin của tôi</div>
+    <div class="nav-item" onclick="loadItems()">
+      <div style="font-size: 18px;">🔄</div>
+      <div>Làm mới</div>
+    </div>
+  </div>
+
+  <!-- Modal Chi tiết sản phẩm -->
+  <div class="modal" id="detailModal" onclick="if(event.target===this) closeDetailModal()">
+    <div class="modal-content">
+      <button class="detail-close" onclick="closeDetailModal()">&times;</button>
+      <img id="dImg" class="detail-img" src="" alt="" />
+      <div class="detail-body">
+        <div class="detail-price" id="dPrice"></div>
+        <div class="detail-title" id="dTitle"></div>
+        <div class="detail-tags">
+          <span class="tag" id="dCondition"></span>
+          <span class="tag" id="dCategory"></span>
+          <span class="tag" id="dLocation"></span>
+        </div>
+        <div class="detail-section">
+          <h4>Mô tả chi tiết</h4>
+          <div class="detail-desc" id="dDesc"></div>
+        </div>
+        <div class="detail-section">
+          <h4>Người bán</h4>
+          <div style="font-size: 15px; font-weight: 600;" id="dPhoneText"></div>
+        </div>
+      </div>
+      <div class="detail-actions">
+        <button class="action-btn btn-copy" id="copyBtn" onclick="copyPhone()">📋 Copy SĐT</button>
+        <a class="action-btn btn-zalo" id="zaloLink" href="#" target="_blank">💬 Zalo</a>
+        <a class="action-btn btn-call" id="callLink" href="#">📞 Gọi</a>
+      </div>
     </div>
   </div>
 
   <!-- Modal Đăng Đồ Cũ -->
-  <div class="modal" id="postModal">
-    <div class="modal-content">
+  <div class="modal" id="postModal" onclick="if(event.target===this) closePostModal()">
+    <div class="modal-content form-wrap">
       <div class="modal-header">
         <h3>Đăng bán đồ cũ</h3>
-        <span style="font-size: 22px; cursor: pointer;" onclick="closeModal()">&times;</span>
+        <span style="font-size: 24px; cursor: pointer;" onclick="closePostModal()">&times;</span>
       </div>
       <form onsubmit="addItem(event)">
         <div class="form-group">
           <label>Tên món đồ *</label>
-          <input type="text" id="title" required placeholder="VD: Bàn phím cơ cũ, Giáo trình..." />
+          <input type="text" id="title" required placeholder="VD: Bàn phím cơ MAD60 V2, Giáo trình..." />
         </div>
         <div class="form-group">
           <label>Giá bán (VNĐ) *</label>
@@ -164,45 +239,53 @@
           </select>
         </div>
         <div class="form-group">
-          <label>Tình trạng</label>
-          <input type="text" id="condition" required placeholder="VD: Mới 95%, Dùng tốt" />
+          <label>Tình trạng *</label>
+          <input type="text" id="condition" required placeholder="VD: Mới 95%, fullbox, dùng tốt" />
         </div>
         <div class="form-group">
-          <label>Khu vực & SĐT/Zalo liên hệ *</label>
-          <input type="text" id="contact" required placeholder="VD: Hòa Lạc - 0987654321" />
+          <label>Khu vực giao dịch *</label>
+          <input type="text" id="location" required placeholder="VD: Hòa Lạc, KTX ĐHQGHN, Cầu Giấy..." />
+        </div>
+        <div class="form-group">
+          <label>Số điện thoại / Zalo liên hệ *</label>
+          <input type="tel" id="phone" required placeholder="VD: 0987654321" />
+        </div>
+        <div class="form-group">
+          <label>Mô tả chi tiết *</label>
+          <textarea id="description" required placeholder="Ghi rõ tình trạng thực tế, phụ kiện đi kèm, lý do pass..."></textarea>
         </div>
         <div class="form-group">
           <label>Chọn ảnh món đồ *</label>
           <input type="file" id="imageFile" accept="image/*" required />
         </div>
-        <button type="submit" class="submit-btn">Đăng ngay</button>
+        <button type="submit" id="submitBtn" class="submit-btn">Đăng ngay</button>
       </form>
     </div>
   </div>
 
   <script>
+    const SUPABASE_URL = 'https://vrktrbxoqmoemvufhizl.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_qK3-ghPcwEekKiFPK_p6kw_z7UIKcMB';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
     let currentCat = 'Tất cả';
-    let items = [
-      {
-        title: 'Giáo trình Đại số tuyến tính (không quăn mép)',
-        price: 35000,
-        category: 'Sách & Học tập',
-        condition: 'Mới 90%',
-        contact: 'Hòa Lạc - 0912345678',
-        img: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=500&q=80'
-      },
-      {
-        title: 'Bàn phím cơ 60% switch tactile gõ êm',
-        price: 320000,
-        category: 'Đồ điện tử',
-        condition: 'Còn bảo hành',
-        contact: 'Cầu Giấy - 0988777666',
-        img: 'https://images.unsplash.com/photo-1595225476474-87563907a212?w=500&q=80'
-      }
-    ];
+    let items = [];
+    let activePhone = '';
 
     function formatMoney(num) {
       return Number(num).toLocaleString('vi-VN') + 'đ';
+    }
+
+    async function loadItems() {
+      const grid = document.getElementById('grid');
+      grid.innerHTML = '<div class="status-text">Đang tải danh sách đồ cũ...</div>';
+      const { data, error } = await sb.from('items').select('*').order('created_at', { ascending: false });
+      if (error) {
+        grid.innerHTML = `<div class="status-text">Lỗi tải dữ liệu: ${error.message}</div>`;
+        return;
+      }
+      items = data || [];
+      renderItems();
     }
 
     function renderItems() {
@@ -211,29 +294,99 @@
       grid.innerHTML = '';
 
       const filtered = items.filter(item => {
+        const loc = item.location || item.contact || '';
         const matchCat = currentCat === 'Tất cả' || item.category === currentCat;
-        const matchKey = item.title.toLowerCase().includes(keyword) || item.contact.toLowerCase().includes(keyword);
+        const matchKey = (item.title || '').toLowerCase().includes(keyword) || loc.toLowerCase().includes(keyword);
         return matchCat && matchKey;
       });
 
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="status-text">Chưa có món đồ nào. Bấm dấu + bên dưới để đăng món đầu tiên!</div>';
+        return;
+      }
+
       filtered.forEach(item => {
-        grid.innerHTML += `
-          <div class="card">
-            <div class="card-img-wrap">
-              <img src="${item.img}" alt="${item.title}" />
-              <span class="badge">${item.condition}</span>
+        const loc = item.location || (item.contact ? item.contact.split('-')[0].trim() : 'Hà Nội');
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.onclick = () => openDetailModal(item);
+        card.innerHTML = `
+          <div class="card-img-wrap">
+            <img src="${item.img}" alt="${item.title}" />
+            <span class="badge">${item.condition}</span>
+          </div>
+          <div class="card-body">
+            <div>
+              <div class="card-title">${item.title}</div>
+              <div class="card-price">${formatMoney(item.price)}</div>
             </div>
-            <div class="card-body">
-              <div>
-                <div class="card-title">${item.title}</div>
-                <div class="card-price">${formatMoney(item.price)}</div>
-                <div class="card-meta"><span>📍 ${item.contact.split('-')[0]}</span></div>
-              </div>
-              <button class="contact-btn" onclick="alert('Liên hệ người bán: ${item.contact}')">Liên hệ mua</button>
-            </div>
+            <div class="card-meta">📍 ${loc}</div>
           </div>
         `;
+        grid.appendChild(card);
       });
+    }
+
+    function openDetailModal(item) {
+      const rawPhone = item.phone || (item.contact ? item.contact.replace(/[^0-9]/g, '') : '');
+      const cleanPhone = rawPhone.replace(/\s+/g, '');
+      const loc = item.location || (item.contact ? item.contact.split('-')[0].trim() : 'Chưa rõ khu vực');
+
+      activePhone = cleanPhone;
+
+      document.getElementById('dImg').src = item.img;
+      document.getElementById('dPrice').innerText = formatMoney(item.price);
+      document.getElementById('dTitle').innerText = item.title;
+      document.getElementById('dCondition').innerText = '✨ ' + item.condition;
+      document.getElementById('dCategory').innerText = '📂 ' + item.category;
+      document.getElementById('dLocation').innerText = '📍 ' + loc;
+      document.getElementById('dDesc').innerText = item.description || 'Người bán không để lại mô tả thêm.';
+      document.getElementById('dPhoneText').innerText = cleanPhone ? `SĐT / Zalo: ${cleanPhone}` : (item.contact || 'Chưa có SĐT');
+
+      const copyBtn = document.getElementById('copyBtn');
+      copyBtn.classList.remove('copied');
+      copyBtn.innerText = '📋 Copy SĐT';
+
+      document.getElementById('zaloLink').href = cleanPhone ? `https://zalo.me/${cleanPhone}` : '#';
+      document.getElementById('callLink').href = cleanPhone ? `tel:${cleanPhone}` : '#';
+
+      document.getElementById('detailModal').classList.add('open');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detailModal').classList.remove('open');
+    }
+
+    function copyPhone() {
+      if (!activePhone) {
+        alert('Bài đăng này chưa có số điện thoại!');
+        return;
+      }
+      const btn = document.getElementById('copyBtn');
+      const markCopied = () => {
+        btn.classList.add('copied');
+        btn.innerText = '✅ Đã copy SĐT';
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.innerText = '📋 Copy SĐT';
+        }, 2000);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(activePhone).then(markCopied).catch(() => fallbackCopy(activePhone, markCopied));
+      } else {
+        fallbackCopy(activePhone, markCopied);
+      }
+    }
+
+    function fallbackCopy(text, callback) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      callback();
     }
 
     function filterCat(cat, btn) {
@@ -243,34 +396,60 @@
       renderItems();
     }
 
-    function openModal() { document.getElementById('postModal').classList.add('open'); }
-    function closeModal() { document.getElementById('postModal').classList.remove('open'); }
+    function openPostModal() { document.getElementById('postModal').classList.add('open'); }
+    function closePostModal() { document.getElementById('postModal').classList.remove('open'); }
     function resetHome() {
       currentCat = 'Tất cả';
       document.getElementById('searchInput').value = '';
       renderItems();
     }
 
-    function addItem(e) {
+    async function addItem(e) {
       e.preventDefault();
-      const file = document.getElementById('imageFile').files[0];
-      const imgUrl = URL.createObjectURL(file);
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.innerText = 'Đang tải ảnh lên...';
 
-      items.unshift({
-        title: document.getElementById('title').value,
-        price: document.getElementById('price').value,
-        category: document.getElementById('category').value,
-        condition: document.getElementById('condition').value,
-        contact: document.getElementById('contact').value,
-        img: imgUrl
-      });
+      try {
+        const file = document.getElementById('imageFile').files[0];
+        const fileExt = file.name.split('.').pop();
+        const fileName = `${Date.now()}_${Math.random().toString(36).substring(2)}.${fileExt}`;
 
-      renderItems();
-      e.target.reset();
-      closeModal();
+        const { error: uploadError } = await sb.storage.from('images').upload(fileName, file);
+        if (uploadError) throw uploadError;
+
+        const { data: urlData } = sb.storage.from('images').getPublicUrl(fileName);
+
+        const loc = document.getElementById('location').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+
+        const newItem = {
+          title: document.getElementById('title').value.trim(),
+          price: Number(document.getElementById('price').value),
+          category: document.getElementById('category').value,
+          condition: document.getElementById('condition').value.trim(),
+          location: loc,
+          phone: phone,
+          contact: `${loc} - ${phone}`,
+          description: document.getElementById('description').value.trim(),
+          img: urlData.publicUrl
+        };
+
+        const { error: insertError } = await sb.from('items').insert([newItem]);
+        if (insertError) throw insertError;
+
+        e.target.reset();
+        closePostModal();
+        await loadItems();
+      } catch (err) {
+        alert('Đăng bài thất bại: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Đăng ngay';
+      }
     }
 
-    renderItems();
+    loadItems();
   </script>
 </body>
 </html>
