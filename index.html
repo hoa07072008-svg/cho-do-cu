@@ -19,6 +19,10 @@
     }
     .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .header-top h1 { font-size: 18px; font-weight: 700; }
+    .user-badge {
+      background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 14px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
     .search-box {
       display: flex; background: #fff; border-radius: 6px; padding: 8px 12px; align-items: center;
     }
@@ -56,6 +60,10 @@
       position: absolute; top: 6px; left: 6px; background: rgba(0,0,0,0.65);
       color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 4px;
     }
+    .owner-tag {
+      position: absolute; bottom: 6px; right: 6px; background: #ee4d2d;
+      color: #fff; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px;
+    }
     .card-body { padding: 8px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
     .card-title {
       font-size: 13px; line-height: 1.35; display: -webkit-box;
@@ -88,8 +96,6 @@
       background: #fff; width: 100%; border-radius: 16px 16px 0 0;
       max-height: 92vh; overflow-y: auto; position: relative;
     }
-
-    /* Form đăng bán */
     .form-wrap { padding: 18px; }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .form-group { margin-bottom: 12px; }
@@ -113,7 +119,7 @@
     .detail-img {
       width: 100%; max-height: 340px; object-fit: cover; background: #eee; display: block;
     }
-    .detail-body { padding: 16px; padding-bottom: 90px; }
+    .detail-body { padding: 16px; padding-bottom: 24px; }
     .detail-price { font-size: 22px; font-weight: 700; color: #ee4d2d; margin-bottom: 6px; }
     .detail-title { font-size: 17px; font-weight: 600; line-height: 1.4; margin-bottom: 12px; }
     .detail-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
@@ -125,6 +131,12 @@
     }
     .detail-section h4 { font-size: 13px; color: #777; margin-bottom: 6px; text-transform: uppercase; }
     .detail-desc { font-size: 14px; line-height: 1.5; color: #333; white-space: pre-line; }
+
+    .delete-owner-btn {
+      margin-top: 16px; width: 100%; padding: 11px; border-radius: 8px;
+      background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+    }
 
     /* Thanh liên hệ nhanh dưới đáy bảng chi tiết */
     .detail-actions {
@@ -141,6 +153,35 @@
     .btn-zalo { background: #0068ff; color: #fff; }
     .btn-call { background: #ee4d2d; color: #fff; }
 
+    /* Giao diện Tài khoản */
+    .auth-tabs { display: flex; border-bottom: 1px solid #eee; margin-bottom: 16px; }
+    .auth-tab {
+      flex: 1; text-align: center; padding: 10px; font-weight: 600; font-size: 14px;
+      color: #777; cursor: pointer; border-bottom: 2px solid transparent;
+    }
+    .auth-tab.active { color: #ee4d2d; border-bottom-color: #ee4d2d; }
+    .profile-card {
+      background: #fff5f2; border: 1px solid #ffd8cc; border-radius: 10px;
+      padding: 14px; display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 16px;
+    }
+    .logout-btn {
+      padding: 6px 12px; background: #fff; border: 1px solid #ddd;
+      border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .my-item-row {
+      display: flex; gap: 10px; align-items: center; padding: 10px 0;
+      border-bottom: 1px solid #eee;
+    }
+    .my-item-row img { width: 54px; height: 54px; border-radius: 6px; object-fit: cover; }
+    .my-item-info { flex: 1; min-width: 0; }
+    .my-item-title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .my-item-price { font-size: 13px; color: #ee4d2d; font-weight: 700; margin-top: 2px; }
+    .btn-del-small {
+      padding: 6px 10px; background: #fee2e2; color: #dc2626; border: none;
+      border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+
     .status-text { text-align: center; padding: 30px 12px; color: #777; font-size: 14px; grid-column: span 2; }
   </style>
 </head>
@@ -149,7 +190,7 @@
   <div class="header">
     <div class="header-top">
       <h1>Chợ Đồ Cũ</h1>
-      <span style="font-size: 12px; opacity: 0.9;">Mua bán nhanh gọn</span>
+      <span class="user-badge" id="headerUserBadge" onclick="openAccountModal()">Đăng nhập</span>
     </div>
     <div class="search-box">
       <input type="text" id="searchInput" placeholder="Tìm sách, đồ điện tử, khu vực..." oninput="renderItems()" />
@@ -177,9 +218,9 @@
       <div class="post-btn">+</div>
       <div>Đăng bán</div>
     </div>
-    <div class="nav-item" onclick="loadItems()">
-      <div style="font-size: 18px;">🔄</div>
-      <div>Làm mới</div>
+    <div class="nav-item" onclick="openAccountModal()">
+      <div style="font-size: 18px;">👤</div>
+      <div id="navAccountLabel">Tài khoản</div>
     </div>
   </div>
 
@@ -201,9 +242,11 @@
           <div class="detail-desc" id="dDesc"></div>
         </div>
         <div class="detail-section">
-          <h4>Người bán</h4>
+          <h4>Thông tin người bán</h4>
+          <div style="font-size: 14px; color: #555; margin-bottom: 4px;" id="dSellerName"></div>
           <div style="font-size: 15px; font-weight: 600;" id="dPhoneText"></div>
         </div>
+        <div id="ownerDeleteArea"></div>
       </div>
       <div class="detail-actions">
         <button class="action-btn btn-copy" id="copyBtn" onclick="copyPhone()">📋 Copy SĐT</button>
@@ -263,6 +306,48 @@
     </div>
   </div>
 
+  <!-- Modal Tài khoản (Đăng nhập / Đăng ký / Quản lý bài đã đăng) -->
+  <div class="modal" id="accountModal" onclick="if(event.target===this) closeAccountModal()">
+    <div class="modal-content form-wrap">
+      <div class="modal-header">
+        <h3 id="accModalTitle">Tài khoản</h3>
+        <span style="font-size: 24px; cursor: pointer;" onclick="closeAccountModal()">&times;</span>
+      </div>
+
+      <!-- Khu vực chưa đăng nhập -->
+      <div id="guestView">
+        <div class="auth-tabs">
+          <div class="auth-tab active" id="tabLogin" onclick="switchAuthMode('login')">Đăng nhập</div>
+          <div class="auth-tab" id="tabSignup" onclick="switchAuthMode('signup')">Tạo tài khoản</div>
+        </div>
+        <form onsubmit="handleAuth(event)">
+          <div class="form-group">
+            <label>Tên tài khoản *</label>
+            <input type="text" id="authUsername" required placeholder="VD: hoa2008 (viết liền không dấu)" />
+          </div>
+          <div class="form-group">
+            <label>Mật khẩu (tối thiểu 6 ký tự) *</label>
+            <input type="password" id="authPassword" required minlength="6" placeholder="Nhập mật khẩu..." />
+          </div>
+          <button type="submit" id="authSubmitBtn" class="submit-btn">Đăng nhập</button>
+        </form>
+      </div>
+
+      <!-- Khu vực đã đăng nhập -->
+      <div id="memberView" style="display: none;">
+        <div class="profile-card">
+          <div>
+            <div style="font-size: 12px; color: #666;">Đang đăng nhập</div>
+            <div style="font-size: 16px; font-weight: 700; color: #ee4d2d;" id="profileUsername"></div>
+          </div>
+          <button class="logout-btn" onclick="logoutUser()">Đăng xuất</button>
+        </div>
+        <h4 style="font-size: 14px; margin-bottom: 8px;">Bài đã đăng của bạn (<span id="myPostCount">0</span>)</h4>
+        <div id="myPostList"></div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const SUPABASE_URL = 'https://vrktrbxoqmoemvufhizl.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_qK3-ghPcwEekKiFPK_p6kw_z7UIKcMB';
@@ -271,6 +356,108 @@
     let currentCat = 'Tất cả';
     let items = [];
     let activePhone = '';
+    let currentUser = null;
+    let authMode = 'login';
+
+    function getDisplayName(user) {
+      if (!user) return '';
+      if (user.user_metadata && user.user_metadata.username) return user.user_metadata.username;
+      return user.email ? user.email.split('@')[0] : 'Thành viên';
+    }
+
+    function updateAuthUI() {
+      const badge = document.getElementById('headerUserBadge');
+      const navLabel = document.getElementById('navAccountLabel');
+      const guestView = document.getElementById('guestView');
+      const memberView = document.getElementById('memberView');
+
+      if (currentUser) {
+        const name = getDisplayName(currentUser);
+        badge.innerText = '@' + name;
+        navLabel.innerText = 'Tin của tôi';
+        guestView.style.display = 'none';
+        memberView.style.display = 'block';
+        document.getElementById('profileUsername').innerText = '@' + name;
+        renderMyPosts();
+      } else {
+        badge.innerText = 'Đăng nhập';
+        navLabel.innerText = 'Tài khoản';
+        guestView.style.display = 'block';
+        memberView.style.display = 'none';
+      }
+      renderItems();
+    }
+
+    async function initAuth() {
+      const { data } = await sb.auth.getSession();
+      currentUser = data.session ? data.session.user : null;
+      updateAuthUI();
+
+      sb.auth.onAuthStateChange((_event, session) => {
+        currentUser = session ? session.user : null;
+        updateAuthUI();
+      });
+    }
+
+    function switchAuthMode(mode) {
+      authMode = mode;
+      document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+      document.getElementById('tabSignup').classList.toggle('active', mode === 'signup');
+      document.getElementById('authSubmitBtn').innerText = mode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản mới';
+    }
+
+    async function handleAuth(e) {
+      e.preventDefault();
+      const btn = document.getElementById('authSubmitBtn');
+      const rawUser = document.getElementById('authUsername').value.trim();
+      const password = document.getElementById('authPassword').value;
+
+      const cleanUser = rawUser.toLowerCase().replace(/[^a-z0-9._-]/g, '');
+      if (cleanUser.length < 3) {
+        alert('Tên tài khoản cần ít nhất 3 ký tự chữ cái không dấu hoặc số (VD: hoa2008)');
+        return;
+      }
+
+      const email = rawUser.includes('@') ? rawUser.toLowerCase() : `${cleanUser}@chodocu.vn`;
+
+      btn.disabled = true;
+      btn.innerText = 'Đang xử lý...';
+
+      try {
+        if (authMode === 'signup') {
+          const { data, error } = await sb.auth.signUp({
+            email,
+            password,
+            options: { data: { username: cleanUser } }
+          });
+          if (error) throw error;
+          if (!data.session) {
+            alert('Tạo tài khoản thành công! Vui lòng bấm Đăng nhập.');
+            switchAuthMode('login');
+          } else {
+            alert('Tạo tài khoản và đăng nhập thành công!');
+            closeAccountModal();
+          }
+        } else {
+          const { error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          closeAccountModal();
+        }
+        e.target.reset();
+      } catch (err) {
+        const msg = err.message.includes('Invalid login') ? 'Sai tên tài khoản hoặc mật khẩu!' :
+                    err.message.includes('already registered') ? 'Tên tài khoản này đã có người dùng!' : err.message;
+        alert(msg);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = authMode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản mới';
+      }
+    }
+
+    async function logoutUser() {
+      await sb.auth.signOut();
+      closeAccountModal();
+    }
 
     function formatMoney(num) {
       return Number(num).toLocaleString('vi-VN') + 'đ';
@@ -286,6 +473,7 @@
       }
       items = data || [];
       renderItems();
+      if (currentUser) renderMyPosts();
     }
 
     function renderItems() {
@@ -307,6 +495,7 @@
 
       filtered.forEach(item => {
         const loc = item.location || (item.contact ? item.contact.split('-')[0].trim() : 'Hà Nội');
+        const isMine = currentUser && item.user_id === currentUser.id;
         const card = document.createElement('div');
         card.className = 'card';
         card.onclick = () => openDetailModal(item);
@@ -314,6 +503,7 @@
           <div class="card-img-wrap">
             <img src="${item.img}" alt="${item.title}" />
             <span class="badge">${item.condition}</span>
+            ${isMine ? '<span class="owner-tag">Bài của bạn</span>' : ''}
           </div>
           <div class="card-body">
             <div>
@@ -325,6 +515,46 @@
         `;
         grid.appendChild(card);
       });
+    }
+
+    function renderMyPosts() {
+      const list = document.getElementById('myPostList');
+      const countEl = document.getElementById('myPostCount');
+      if (!currentUser) return;
+
+      const myItems = items.filter(i => i.user_id === currentUser.id);
+      countEl.innerText = myItems.length;
+      list.innerHTML = '';
+
+      if (myItems.length === 0) {
+        list.innerHTML = '<div style="font-size: 13px; color: #777; padding: 14px 0;">Bạn chưa đăng món đồ nào.</div>';
+        return;
+      }
+
+      myItems.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'my-item-row';
+        row.innerHTML = `
+          <img src="${item.img}" alt="" />
+          <div class="my-item-info">
+            <div class="my-item-title">${item.title}</div>
+            <div class="my-item-price">${formatMoney(item.price)}</div>
+          </div>
+          <button class="btn-del-small" onclick="deleteItem(${item.id})">Gỡ bài</button>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    async function deleteItem(itemId) {
+      if (!confirm('Xác nhận món đồ này đã bán và gỡ bài khỏi chợ?')) return;
+      const { error } = await sb.from('items').delete().eq('id', itemId);
+      if (error) {
+        alert('Không thể gỡ bài: ' + error.message);
+        return;
+      }
+      closeDetailModal();
+      await loadItems();
     }
 
     function openDetailModal(item) {
@@ -341,7 +571,15 @@
       document.getElementById('dCategory').innerText = '📂 ' + item.category;
       document.getElementById('dLocation').innerText = '📍 ' + loc;
       document.getElementById('dDesc').innerText = item.description || 'Người bán không để lại mô tả thêm.';
+      document.getElementById('dSellerName').innerText = item.seller_name ? `Tài khoản: @${item.seller_name}` : 'Người bán tự do';
       document.getElementById('dPhoneText').innerText = cleanPhone ? `SĐT / Zalo: ${cleanPhone}` : (item.contact || 'Chưa có SĐT');
+
+      const ownerArea = document.getElementById('ownerDeleteArea');
+      if (currentUser && item.user_id === currentUser.id) {
+        ownerArea.innerHTML = `<button class="delete-owner-btn" onclick="deleteItem(${item.id})">🗑️ Đã bán xong — Gỡ bài này</button>`;
+      } else {
+        ownerArea.innerHTML = '';
+      }
 
       const copyBtn = document.getElementById('copyBtn');
       copyBtn.classList.remove('copied');
@@ -353,9 +591,19 @@
       document.getElementById('detailModal').classList.add('open');
     }
 
-    function closeDetailModal() {
-      document.getElementById('detailModal').classList.remove('open');
+    function closeDetailModal() { document.getElementById('detailModal').classList.remove('open'); }
+    function openAccountModal() { document.getElementById('accountModal').classList.add('open'); }
+    function closeAccountModal() { document.getElementById('accountModal').classList.remove('open'); }
+
+    function openPostModal() {
+      if (!currentUser) {
+        alert('Bạn cần đăng nhập hoặc tạo tài khoản trước khi đăng bán đồ!');
+        openAccountModal();
+        return;
+      }
+      document.getElementById('postModal').classList.add('open');
     }
+    function closePostModal() { document.getElementById('postModal').classList.remove('open'); }
 
     function copyPhone() {
       if (!activePhone) {
@@ -396,8 +644,6 @@
       renderItems();
     }
 
-    function openPostModal() { document.getElementById('postModal').classList.add('open'); }
-    function closePostModal() { document.getElementById('postModal').classList.remove('open'); }
     function resetHome() {
       currentCat = 'Tất cả';
       document.getElementById('searchInput').value = '';
@@ -406,6 +652,11 @@
 
     async function addItem(e) {
       e.preventDefault();
+      if (!currentUser) {
+        openAccountModal();
+        return;
+      }
+
       const btn = document.getElementById('submitBtn');
       btn.disabled = true;
       btn.innerText = 'Đang tải ảnh lên...';
@@ -424,6 +675,8 @@
         const phone = document.getElementById('phone').value.trim();
 
         const newItem = {
+          user_id: currentUser.id,
+          seller_name: getDisplayName(currentUser),
           title: document.getElementById('title').value.trim(),
           price: Number(document.getElementById('price').value),
           category: document.getElementById('category').value,
@@ -449,6 +702,7 @@
       }
     }
 
+    initAuth();
     loadItems();
   </script>
 </body>
